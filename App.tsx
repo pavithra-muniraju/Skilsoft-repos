@@ -1,62 +1,47 @@
-import React, {useState} from 'react';
-import {View, Text, TextInput, Button, ScrollView} from 'react-native';
-import { TestDataButton } from './components/TestDataButton';
-interface Todo {
-  id: number;
-  text: string;
-  completed: boolean;
-}
+import React from "react";
+import { ScrollView, Text, View } from "react-native";
 
-export default function App() {
+import Card from "./components/Card";
+import Post from "./components/Post";
+import data from "./data/data";
+import type { User, Post as PostType, Featured } from "./data/data";
 
-  const [todoText, setTodoText] = useState<string>('');
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const addTodo = (): void => {
-    if (todoText.trim() !== '') {
-      const newTodo: Todo = {
-        id: Date.now(),
-        text: todoText,
-        completed: false
-      };
-      setTodos([...todos, newTodo]);
-      setTodoText('');
-    }
-  };
+const HomeScreen = () => (
+  <ScrollView>
+    <Text>Stories</Text>
+    <ScrollView horizontal>
+      {(data.users as User[]).map((user) => (
+        <Card key={user.id} avatar={user.avatar} name={user.name} />
+      ))}
+    </ScrollView>
+    <Text>Featured</Text>
+    {(data.featured as Featured[]).map((post) => (
+      <Post
+        key={post.id}
+        image={post.image}
+        title={post.title}
+        description={post.description}
+        friend={post.friend}
+      />
+    ))}
 
-  const toggleTodo = (id: number): void => {
-    setTodos(todos.map(todo => {
-      if (todo.id === id) {
-        return { ...todo, completed: !todo.completed };
-      }
-      return todo;
-    }));
-  };
+    <Text>My Feed</Text>
+    {(data.posts as PostType[]).map((post) => (
+      <Post
+        key={post.id}
+        image={post.image}
+        title={post.title}
+        description={post.description}
+        friend={post.friend}
+      />
+    ))}
+  </ScrollView>
+);
 
-  const completedTodos = todos.filter(todo => todo.completed).length;
+const App = () => (
+  <View style={{ flex: 1 }}>
+    <HomeScreen />
+  </View>
+);
 
-  return (
-    <View>
-      <Text>My To-do List</Text>
-      <TextInput value={todoText} onChangeText={setTodoText} placeholder="Enter a new to-do" />
-      <Button title="Add To-do" onPress={()=>addTodo() } />
-        <TestDataButton onAddTestData={setTodos} />
-      <Text>Tasks:</Text>
-      <ScrollView style={{maxHeight: 400}}>
-      {todos.length == 0 ? (<Text>No to-dos yet</Text>) :
-      (
-        todos.map((todo:Todo, index) => (
-          <View key={index}>
-          <Text key={index}>{todo.text} </Text>
-          <Button title="Toggle"  onPress={() =>toggleTodo(todo.id) }/>
-          {todo.completed ? <Text>x</Text>:<Text>o</Text>}
-          </View>
-        ))
-      )}
-      </ScrollView>
-      <View>
-        <Text>Total: {todos.length}</Text>
-        <Text>Completed: {completedTodos}</Text>
-      </View>
-    </View>
-  );
-}
+export default App;
